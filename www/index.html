@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spartan">
+<meta name="description" content="Transforme energia em evolução. Disciplina, missões e desenvolvimento pessoal.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>Código Spartan</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #0f0d1c;
+  --bg3: #100d1e;
+  --border: #1e1a30;
+  --border2: #2a2040;
+  --purple: #a78bfa;
+  --purple-dark: #7c3aed;
+  --purple-mid: #2d1a5a;
+  --text: #e2d9f3;
+  --text2: #c4b5d9;
+  --text3: #8b7aaa;
+  --muted: #555;
+  --blue: #60a5fa;
+  --green: #4ade80;
+  --yellow: #f59e0b;
+  --red: #f87171;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #060608;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0;
+}
+
+/* ── SHELL ── */
+#app {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.screen.active { display: flex; }
+.scroll-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* ── BOTTOM NAV ── */
+.bnav {
+  background: #080810;
+  border-top: 0.5px solid #1a1a2e;
+  display: flex;
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.bni {
+  flex: 1;
+  padding: 9px 2px 8px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity .15s;
+}
+.bni:active { opacity: .6; }
+.bni i { font-size: 22px; color: #333; display: block; }
+.bni span { font-size: 9px; color: #333; display: block; margin-top: 1px; }
+.bni.active i { color: var(--purple); }
+.bni.active span { color: var(--purple); }
+.bni.exec-t.active i, .bni.exec-t.active span { color: var(--blue); }
+
+/* ── SHARED ── */
+.sec-lbl {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.card {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+
+/* ── HEADER BAR ── */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 0;
+  flex-shrink: 0;
+}
+
+/* ══════════════ HOME ══════════════ */
+.home-body { padding: 14px 16px 16px; }
+
+.avatar-wrap { text-align: center; margin-bottom: 16px; }
+.avatar-ring {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  border: 2px solid #3d2a6e;
+  margin: 0 auto 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: #120d20;
+  position: relative;
+}
+.av-level-ring {
+  position: absolute; inset: -5px;
+  border-radius: 50%;
+  border: 1px solid #2a1f4a;
+}
+.av-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.av-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.xp-wrap { margin-top: 10px; }
+.xp-lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.xp-track { background: #1a1a2e; border-radius: 8px; height: 6px; width: 170px; margin: 0 auto 3px; }
+.xp-fill { background: var(--purple-dark); height: 6px; border-radius: 8px; transition: width .5s; }
+.xp-sub { font-size: 10px; color: #444; }
+
+.day-box {
+  background: var(--bg3);
+  border: 0.5px solid #2a1f4a;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.day-n { font-size: 36px; font-weight: 700; color: var(--purple); line-height: 1; }
+.day-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.day-msg { font-size: 11px; color: var(--text3); max-width: 145px; text-align: right; line-height: 1.5; }
+
+.miss-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.miss-item {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.miss-item.done { border-color: #1a3020; }
+.miss-ico {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.miss-info { flex: 1; }
+.miss-name { font-size: 12px; color: var(--text2); }
+.miss-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.chk {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background .2s, border-color .2s;
+}
+.chk.done { background: #1a3a1a; border-color: #2d5a2d; }
+
+.emerg-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 13px;
+  background: #1a0a0a;
+  border: 1px solid #4a1515;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  transition: background .15s;
+}
+.emerg-btn:active { background: #220d0d; }
+
+/* ══════════════ EMERGÊNCIA ══════════════ */
+.emerg-hdr {
+  background: #120a0a;
+  border-bottom: 0.5px solid #2a1010;
+  padding: 18px 16px 14px;
+  flex-shrink: 0;
+}
+.emerg-title { font-size: 17px; font-weight: 600; color: #fca5a5; margin-bottom: 4px; }
+.emerg-sub { font-size: 12px; color: #7a5a5a; }
+
+.step-card {
+  background: #0f0d0d;
+  border: 0.5px solid #1e1515;
+  border-radius: 13px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.step-n { font-size: 10px; color: #7a5a5a; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.step-t { font-size: 14px; color: #e2d0d0; font-weight: 600; margin-bottom: 5px; }
+.step-d { font-size: 12px; color: #6b5050; line-height: 1.6; }
+.breath-ring {
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  border: 2px solid #4a2020;
+  margin: 12px auto 0;
+  display: flex; align-items: center; justify-content: center;
+  animation: pulse-breath 4s ease-in-out infinite;
+}
+@keyframes pulse-breath {
+  0%,100% { transform: scale(1); opacity: .6; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+.ex-grid { display: flex; gap: 8px; margin-top: 10px; }
+.ex-b {
+  flex: 1;
+  background: #1a1020;
+  border: 0.5px solid #2a1a3a;
+  border-radius: 9px;
+  padding: 9px 4px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--purple);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .15s;
+}
+.ex-b:active { background: #2a1a4a; }
+.timer-note {
+  font-size: 12px;
+  color: var(--purple);
+  background: var(--bg3);
+  border-radius: 9px;
+  padding: 11px;
+  text-align: center;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+/* ══════════════ BIBLIOTECA ══════════════ */
+.lib-hdr {
+  padding: 16px 16px 10px;
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+.lib-t { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.lib-s { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.lib-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.cats {
+  display: flex;
+  gap: 7px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.cats::-webkit-scrollbar { display: none; }
+.cat-b {
+  white-space: nowrap;
+  font-size: 11px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 0.5px solid #2a2a3a;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .15s, color .15s;
+}
+.cat-b.active { background: var(--purple-mid); border-color: var(--purple-dark); color: #c4a8ff; }
+
+.book-card {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 13px;
+  margin-bottom: 9px;
+  display: flex;
+  gap: 12px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.book-card:active { border-color: var(--purple-dark); }
+.book-card.locked { opacity: .4; cursor: default; }
+.book-card.locked::after { content: ''; position: absolute; inset: 0; background: rgba(10,10,15,.4); }
+.book-cv {
+  width: 46px; height: 62px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.book-inf { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.book-t { font-size: 12px; font-weight: 500; color: var(--text2); line-height: 1.4; margin-bottom: 3px; }
+.book-a { font-size: 10px; color: var(--text3); margin-bottom: 7px; }
+.book-m { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.btag { font-size: 10px; padding: 2px 8px; border-radius: 6px; }
+.book-rd { font-size: 10px; color: var(--muted); }
+.book-rd.done { color: var(--green); }
+.lk-badge {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  background: #1a1a1a;
+  border: 0.5px solid #2a2a2a;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 9px;
+  color: #555;
+  display: flex; align-items: center; gap: 3px;
+}
+
+/* BOOK DETAIL */
+.bdetail {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 100;
+  flex-direction: column;
+  max-width: 430px;
+  margin: 0 auto;
+}
+.bdetail.open { display: flex; }
+.bd-hdr {
+  padding: 16px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  background: var(--bg);
+}
+.bd-back { background: none; border: none; color: var(--purple); font-size: 22px; cursor: pointer; padding: 0; line-height: 1; }
+.bd-ht { font-size: 14px; font-weight: 500; color: var(--text2); }
+.bd-body { flex: 1; overflow-y: auto; padding: 16px; }
+.bd-cvr { width: 64px; height: 88px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0; }
+.bd-ins {
+  background: var(--bg2);
+  border-left: 2px solid var(--purple-dark);
+  border-radius: 0 9px 9px 0;
+  padding: 10px 13px;
+  margin-bottom: 8px;
+}
+.bd-ins p { font-size: 12px; color: var(--text2); line-height: 1.7; }
+.bd-inn { font-size: 10px; color: var(--text3); margin-bottom: 3px; }
+.bd-act {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--purple-mid);
+  border: none;
+  color: #c4a8ff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 6px;
+  transition: background .15s;
+}
+.bd-act:active { background: #3d2a6a; }
+
+/* ══════════════ NÍVEIS ══════════════ */
+.lv-hdr { padding: 18px 16px 12px; flex-shrink: 0; }
+.pg-t { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.pg-s { font-size: 12px; color: var(--muted); }
+
+.lv-c { border-radius: 13px; padding: 14px; border: 0.5px solid; margin-bottom: 10px; }
+.lv-c.unl { background: var(--bg3); border-color: #3d2a6e; }
+.lv-c.cur { background: #160d28; border-color: var(--purple-dark); }
+.lv-c.lck { background: #0d0d0d; border-color: #1a1a1a; opacity: .5; }
+.lv-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.lv-ico { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.lv-nm { font-size: 13px; font-weight: 500; color: var(--text2); }
+.lv-dy { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.lv-st { font-size: 10px; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
+.std { background: #1a1a30; color: var(--purple); }
+.stc { background: #2d1a5a; color: #c4a8ff; }
+.stl { background: #1a1a1a; color: #444; }
+.lv-ul { font-size: 11px; color: var(--text3); line-height: 1.6; }
+.lv-ul span { color: #9577c4; }
+.cur-tag { font-size: 9px; background: var(--purple-dark); color: #fff; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+
+/* ══════════════ MARCOS ══════════════ */
+.ms-item { display: flex; gap: 12px; align-items: flex-start; padding-bottom: 22px; position: relative; }
+.ms-item:last-child { padding-bottom: 0; }
+.ms-line { position: absolute; left: 15px; top: 32px; bottom: 0; width: 1px; background: #1e1a30; }
+.ms-item:last-child .ms-line { display: none; }
+.ms-dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; position: relative; z-index: 1; }
+.ms-dot.done { background: #1a1030; border: 1.5px solid #3d2a6e; }
+.ms-dot.active { background: #2d1a5a; border: 2px solid var(--purple-dark); }
+.ms-dot.future { background: #0f0f0f; border: 1px solid #222; }
+.ms-day { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+.ms-msg { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.ms-coins { font-size: 11px; color: var(--yellow); margin-top: 4px; }
+
+/* ══════════════ EXECUTIVO ══════════════ */
+.exec-hdr {
+  background: #070a0f;
+  border-bottom: 0.5px solid #0f1a2e;
+  padding: 16px 16px 14px;
+  flex-shrink: 0;
+}
+.exec-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.mode-badge {
+  background: #0a1a30;
+  border: 0.5px solid #1a3a6e;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 10px;
+  color: var(--blue);
+  display: flex; align-items: center; gap: 5px;
+}
+.mdot { width: 6px; height: 6px; border-radius: 50%; background: #3b82f6; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.exec-sc { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 10px; }
+.sc-n { font-size: 38px; font-weight: 700; color: #93c5fd; line-height: 1; }
+.sc-m { font-size: 15px; color: #2a4a7e; margin-bottom: 4px; }
+.sc-l { font-size: 11px; color: #3a6aae; margin-bottom: 4px; margin-left: 2px; }
+.ex-prog { background: #0f1a2e; border-radius: 8px; height: 5px; margin-bottom: 4px; }
+.ex-pfill { background: #3b82f6; height: 5px; border-radius: 8px; transition: width .4s; }
+.ex-pl { font-size: 10px; color: #2a4a7e; }
+
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.kpi-c { background: #080f1a; border: 0.5px solid #0f1e30; border-radius: 10px; padding: 10px 12px; }
+.kpi-l { font-size: 10px; color: #3a5a7e; margin-bottom: 4px; }
+.kpi-r { display: flex; align-items: baseline; gap: 3px; }
+.kpi-v { font-size: 22px; font-weight: 700; color: var(--blue); line-height: 1; }
+.kpi-tt { font-size: 12px; color: #1a3a5e; }
+.kpi-b { height: 3px; border-radius: 3px; background: #0f1a2e; margin-top: 6px; }
+.kpi-f { height: 3px; border-radius: 3px; background: #3b82f6; transition: width .3s; }
+
+.etask {
+  background: #080f1a;
+  border: 0.5px solid #0f1e30;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: border-color .2s;
+}
+.etask.done { border-color: #0f2a1e; }
+.eti { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.etask-n { font-size: 12px; color: #7ab5e8; }
+.etask-m { font-size: 10px; color: #2a4a6e; margin-top: 2px; }
+.echk { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #0f1a2e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .2s; }
+.echk.done { background: #0f2a1e; border-color: #1a4a2e; }
+
+.pip-item {
+  background: #080f1a;
+  border: 0.5px solid #0f1e30;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.pip-av { width: 34px; height: 34px; border-radius: 50%; background: #0f1a30; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--blue); flex-shrink: 0; }
+.pip-n { font-size: 12px; color: #7ab5e8; }
+.pip-co { font-size: 10px; color: #2a4a6e; margin-top: 1px; }
+.pip-st { font-size: 10px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+.pst1 { background: #0a1a30; color: var(--blue); }
+.pst2 { background: #0a1a10; color: #34d399; }
+.pst3 { background: #1a1a08; color: var(--yellow); }
+
+.xp-sum {
+  background: #080f1a;
+  border: 0.5px solid #0f2a5e;
+  border-radius: 13px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.xp-ic { width: 38px; height: 38px; border-radius: 9px; background: #0a1a40; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.xp-ea { font-size: 18px; font-weight: 700; color: #93c5fd; }
+.xp-ss { font-size: 10px; color: #2a4a7e; margin-top: 1px; }
+.add-pipeline {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  background: #080f1a;
+  border: 0.5px dashed #1a3a6e;
+  color: #3a6aae;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-bottom: 16px;
+}
+
+/* ══════════════ IA MENTORA ══════════════ */
+.ia-hdr {
+  padding: 14px 16px 12px;
+  border-bottom: 0.5px solid #1a1030;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.ia-av { width: 40px; height: 40px; border-radius: 50%; background: #1a0d30; border: 1.5px solid #3d2a6e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ia-name { font-size: 14px; font-weight: 600; color: var(--text2); }
+.ia-stat { font-size: 10px; color: var(--text3); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+.ia-online { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: blink 3s infinite; }
+
+.chat-area { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch; }
+.msg-ai { max-width: 88%; align-self: flex-start; }
+.msg-user { max-width: 88%; align-self: flex-end; }
+.bubble-ai { background: var(--bg3); border: 0.5px solid #2a1f4a; border-radius: 14px 14px 14px 4px; padding: 11px 13px; font-size: 13px; color: var(--text2); line-height: 1.65; }
+.bubble-user { background: var(--purple-mid); border-radius: 14px 14px 4px 14px; padding: 11px 13px; font-size: 13px; color: var(--text); line-height: 1.65; }
+.msg-time { font-size: 10px; color: #444; margin-top: 4px; }
+.msg-ai .msg-time { text-align: left; }
+.msg-user .msg-time { text-align: right; }
+
+.typing-bubble { background: var(--bg3); border: 0.5px solid #2a1f4a; border-radius: 14px 14px 14px 4px; padding: 11px 16px; display: inline-flex; gap: 5px; align-items: center; }
+.typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--purple); animation: typing 1.2s infinite; }
+.typing-dot:nth-child(2) { animation-delay: .2s; }
+.typing-dot:nth-child(3) { animation-delay: .4s; }
+@keyframes typing { 0%,100%{opacity:.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-3px)} }
+
+.suggest-row { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 10px; }
+.sug-btn { font-size: 11px; padding: 6px 12px; border-radius: 18px; background: var(--bg3); border: 0.5px solid #2a1f4a; color: var(--purple); cursor: pointer; font-family: inherit; transition: background .15s; }
+.sug-btn:active { background: var(--purple-mid); }
+
+.chat-input-row { padding: 10px 14px 12px; border-top: 0.5px solid #1a1030; display: flex; gap: 10px; align-items: center; flex-shrink: 0; padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)); }
+.chat-inp { flex: 1; background: var(--bg2); border: 0.5px solid #2a1f4a; border-radius: 22px; padding: 10px 16px; font-size: 13px; color: var(--text2); font-family: inherit; outline: none; }
+.chat-inp::placeholder { color: #444; }
+.chat-inp:focus { border-color: var(--purple-dark); }
+.chat-send { width: 36px; height: 36px; border-radius: 50%; background: var(--purple-mid); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background .15s; }
+.chat-send:active { background: #3d2a6a; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #1a1030;
+  border: 0.5px solid var(--purple-dark);
+  color: var(--purple);
+  border-radius: 24px;
+  padding: 9px 20px;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity .3s, transform .3s;
+  z-index: 200;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ══ READER ══ */
+.reader-tabs { display: flex; border-bottom: 0.5px solid var(--border); flex-shrink: 0; background: var(--bg); }
+.reader-tab { flex: 1; padding: 12px 8px; text-align: center; font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: color .2s; }
+.reader-tab.active { color: var(--purple); border-bottom-color: var(--purple); }
+
+.reader-hero { display: flex; gap: 14px; align-items: flex-start; padding: 16px 16px 0; }
+.reader-meta-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.r-pill { font-size: 10px; background: var(--bg3); border: 0.5px solid #2a1f4a; border-radius: 6px; padding: 3px 9px; color: var(--purple); }
+
+.reader-progress-bar { height: 3px; background: var(--border); margin: 14px 16px 0; border-radius: 3px; }
+.reader-progress-fill { height: 3px; background: var(--purple-dark); border-radius: 3px; transition: width .4s; }
+.reader-pct { font-size: 10px; color: var(--muted); text-align: right; padding: 4px 16px 0; }
+
+.reader-content { padding: 16px; }
+.reader-chapter { margin-bottom: 24px; }
+.chapter-num { font-size: 10px; color: var(--purple); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+.chapter-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+.chapter-body { font-size: 14px; color: var(--text2); line-height: 1.8; }
+.chapter-body p { margin-bottom: 12px; }
+.chapter-body strong { color: var(--text); font-weight: 600; }
+.chapter-quote { border-left: 3px solid var(--purple-dark); padding: 10px 14px; background: var(--bg2); border-radius: 0 10px 10px 0; margin: 14px 0; }
+.chapter-quote p { font-size: 13px; color: var(--purple); font-style: italic; line-height: 1.6; margin: 0; }
+.chapter-action { background: #0d1a0d; border: 0.5px solid #1a3a1a; border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
+.chapter-action-lbl { font-size: 10px; color: #4ade80; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px; }
+.chapter-action p { font-size: 13px; color: #a7d9a7; line-height: 1.6; margin: 0; }
+
+/* ══ AUDIO PLAYER ══ */
+.audio-panel { padding: 16px; }
+.audio-cover { width: 100px; height: 136px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 52px; margin: 0 auto 20px; }
+.audio-title { text-align: center; font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.audio-author { text-align: center; font-size: 12px; color: var(--text3); margin-bottom: 24px; }
+.audio-seek-wrap { margin-bottom: 8px; }
+.audio-seek { width: 100%; height: 4px; background: var(--border); border-radius: 4px; -webkit-appearance: none; appearance: none; outline: none; cursor: pointer; }
+.audio-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--purple); cursor: pointer; }
+.audio-seek::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--purple); border: none; cursor: pointer; }
+.audio-times { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 20px; }
+.audio-controls { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 24px; }
+.audio-btn-sec { width: 44px; height: 44px; border-radius: 50%; background: var(--bg2); border: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; color: var(--text3); }
+.audio-btn-main { width: 64px; height: 64px; border-radius: 50%; background: var(--purple-dark); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 28px; color: #fff; transition: background .15s; }
+.audio-btn-main:active { background: #5b21b6; }
+.audio-speed-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+.speed-btn { font-size: 11px; padding: 5px 14px; border-radius: 16px; border: 0.5px solid var(--border2); background: transparent; color: var(--muted); cursor: pointer; font-family: inherit; transition: background .15s, color .15s; }
+.speed-btn.active { background: var(--purple-mid); border-color: var(--purple-dark); color: var(--purple); }
+.audio-now-playing { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.audio-np-lbl { font-size: 10px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .08em; }
+.audio-np-text { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.audio-np-text span { color: var(--purple); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══ HOME ══ -->
+  <div class="screen active" id="sc-home">
+    <div class="top-bar">
+      <div class="pill" style="background:#1a1030;border:0.5px solid #3d2a6e;color:var(--purple)" id="lv-badge">Nível 2 — Disciplina</div>
+      <div style="font-size:11px;color:var(--muted)">🔥 <span id="streak-label" style="color:var(--yellow);font-weight:600">15 dias</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="home-body">
+        <div class="avatar-wrap">
+          <div class="avatar-ring">
+            <div class="av-level-ring"></div>
+            <svg width="58" height="58" viewBox="0 0 56 56" fill="none">
+              <circle cx="28" cy="20" r="10" fill="#3d2a6e"/>
+              <path d="M10 50 Q10 34 28 34 Q46 34 46 50" fill="#2d1a5a"/>
+              <circle cx="28" cy="20" r="7" fill="#6d4aaa"/>
+              <line x1="20" y1="14" x2="17" y2="10" stroke="#a78bfa" stroke-width="1.5"/>
+              <line x1="36" y1="14" x2="39" y2="10" stroke="#a78bfa" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="av-name" id="av-name">Spartan #1042</div>
+          <div class="av-sub" id="av-sub">Em evolução</div>
+          <div class="xp-wrap">
+            <div class="xp-lbl" id="xp-lbl">450 / 1000 XP</div>
+            <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:45%"></div></div>
+            <div class="xp-sub" id="xp-sub">550 XP para Nível 3</div>
+          </div>
+        </div>
+
+        <div class="day-box">
+          <div>
+            <div class="day-n" id="day-count">15</div>
+            <div class="day-lbl">dias de disciplina</div>
+          </div>
+          <div class="day-msg" id="day-msg">Seu cérebro já está aprendendo novos caminhos.</div>
+        </div>
+
+        <div class="sec-lbl">Missões de hoje</div>
+        <div class="miss-list" id="miss-list"></div>
+
+        <button class="emerg-btn" onclick="go('emergency')">
+          <i class="ti ti-alert-triangle"></i> Estou com desejo agora
+        </button>
+      </div>
+    </div>
+    <div class="bnav" id="bnav-home"></div>
+  </div>
+
+  <!-- ══ EMERGÊNCIA ══ -->
+  <div class="screen" id="sc-emergency">
+    <div class="emerg-hdr">
+      <div class="emerg-title"><i class="ti ti-heart-rate-monitor" style="font-size:16px;vertical-align:-2px;margin-right:6px"></i>Protocolo de emergência</div>
+      <div class="emerg-sub">Siga as etapas. O impulso vai passar.</div>
+    </div>
+    <div class="scroll-body" style="padding:14px 16px 20px">
+      <div class="step-card">
+        <div class="step-n">Etapa 1 · 60 segundos</div>
+        <div class="step-t">Respiração guiada</div>
+        <div class="step-d">Inspire pelo nariz por 4s. Segure 4s. Expire pela boca por 6s. Repita.</div>
+        <div class="breath-ring"><i class="ti ti-wind" style="font-size:24px;color:var(--red)"></i></div>
+      </div>
+      <div class="step-card">
+        <div class="step-n">Etapa 2 · Ação física imediata</div>
+        <div class="step-t">Escolha um desafio rápido</div>
+        <div class="step-d">O movimento físico quebra o ciclo de ansiedade e desvia o foco.</div>
+        <div class="ex-grid">
+          <button class="ex-b" onclick="toast('💪 Vai lá! Conta em voz alta.')">20 flexões</button>
+          <button class="ex-b" onclick="toast('🦵 Pode fazer! Vai lá.')">20 agachamentos</button>
+          <button class="ex-b" onclick="toast('🏃 Sai correndo agora!')">Corrida 2min</button>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-n">Etapa 3 · Perspectiva</div>
+        <div class="step-t">Lembre do seu porquê</div>
+        <div class="timer-note">
+          Se você esperar <strong style="color:#c4a8ff">15 minutos</strong>, a intensidade do impulso normalmente diminui.<br><br>
+          Você já aguentou mais do que isso.
+        </div>
+      </div>
+      <div class="step-card" style="text-align:center">
+        <div class="step-n">Precisa de mais apoio?</div>
+        <div class="step-t" style="margin-bottom:10px">Fale com a IA Mentora</div>
+        <button onclick="go('ia')" style="background:var(--purple-mid);border:none;color:#c4a8ff;padding:11px 24px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
+          <i class="ti ti-robot" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i>Abrir Mentora
+        </button>
+      </div>
+    </div>
+    <div class="bnav" id="bnav-emergency"></div>
+  </div>
+
+  <!-- ══ BIBLIOTECA ══ -->
+  <div class="screen" id="sc-biblioteca">
+    <div class="lib-hdr">
+      <div class="lib-t">Biblioteca</div>
+      <div class="lib-s">Resumos liberados conforme sua evolução</div>
+      <div class="lib-pills">
+        <div class="pill" style="background:#1a1030;color:var(--purple);border:0.5px solid #3d2a6e" id="books-read-pill">5 lidos</div>
+        <div class="pill" style="background:#0f0f0f;color:var(--muted);border:0.5px solid #1a1a1a">20 resumos</div>
+        <div class="pill" style="background:#0f0f0f;color:var(--muted);border:0.5px solid #1a1a1a;margin-left:auto">Nível 2</div>
+      </div>
+    </div>
+    <div class="cats" id="cats-bar"></div>
+    <div class="scroll-body" style="padding:8px 16px 16px" id="books-list"></div>
+    <div class="bnav" id="bnav-biblioteca"></div>
+  </div>
+
+  <!-- ══ NÍVEIS ══ -->
+  <div class="screen" id="sc-niveis">
+    <div class="lv-hdr"><div class="pg-t">Jornada de evolução</div><div class="pg-s">5 níveis. Cada um desbloqueia novas ferramentas.</div></div>
+    <div class="scroll-body" style="padding:4px 16px 20px">
+      <div class="lv-c unl"><div class="lv-top"><div class="lv-ico" style="background:#1a1030"><i class="ti ti-seedling" style="font-size:18px;color:var(--purple)"></i></div><div style="flex:1"><div class="lv-nm">Nível 1 — Iniciante</div><div class="lv-dy">0 a 7 dias</div></div><div class="lv-st std">Concluído</div></div><div class="lv-ul">Missões básicas · Contador de dias · Botão de emergência</div></div>
+      <div class="lv-c cur"><div class="lv-top"><div class="lv-ico" style="background:#2d1a5a"><i class="ti ti-flame" style="font-size:18px;color:#c4a8ff"></i></div><div style="flex:1"><div class="lv-nm">Nível 2 — Disciplina<span class="cur-tag">AQUI</span></div><div class="lv-dy">8 a 21 dias</div></div><div class="lv-st stc">Atual</div></div><div class="lv-ul">Desbloqueado: <span>Resumos premium · Modo Executivo · Registro de emoções</span></div></div>
+      <div class="lv-c lck"><div class="lv-top"><div class="lv-ico" style="background:#0f0f0f"><i class="ti ti-shield" style="font-size:18px;color:#333"></i></div><div style="flex:1"><div class="lv-nm" style="color:#555">Nível 3 — Controle</div><div class="lv-dy">22 a 45 dias</div></div><div class="lv-st stl">Em 7 dias</div></div><div class="lv-ul" style="color:#333">Metas financeiras · Planejamento semanal · Mais resumos</div></div>
+      <div class="lv-c lck"><div class="lv-top"><div class="lv-ico" style="background:#0f0f0f"><i class="ti ti-trending-up" style="font-size:18px;color:#333"></i></div><div style="flex:1"><div class="lv-nm" style="color:#555">Nível 4 — Evolução</div><div class="lv-dy">46 a 90 dias</div></div><div class="lv-st stl">Bloqueado</div></div><div class="lv-ul" style="color:#333">Treinamentos de vendas · Estratégias de negócios</div></div>
+      <div class="lv-c lck"><div class="lv-top"><div class="lv-ico" style="background:#0f0f0f"><i class="ti ti-crown" style="font-size:18px;color:#333"></i></div><div style="flex:1"><div class="lv-nm" style="color:#555">Nível 5 — Elite</div><div class="lv-dy">91 a 180 dias</div></div><div class="lv-st stl">Bloqueado</div></div><div class="lv-ul" style="color:#333">Avatar exclusivo · Comunidade Elite · Acervo completo</div></div>
+    </div>
+    <div class="bnav" id="bnav-niveis"></div>
+  </div>
+
+  <!-- ══ MARCOS ══ -->
+  <div class="screen" id="sc-marcos">
+    <div class="lv-hdr"><div class="pg-t">Marcos da jornada</div><div class="pg-s">Cada conquista é uma identidade que você constrói.</div></div>
+    <div class="scroll-body" style="padding:14px 16px 20px" id="marcos-list"></div>
+    <div class="bnav" id="bnav-marcos"></div>
+  </div>
+
+  <!-- ══ EXECUTIVO ══ -->
+  <div class="screen" id="sc-executivo">
+    <div class="exec-hdr">
+      <div class="exec-top">
+        <div class="mode-badge"><div class="mdot"></div>Modo Executivo Comercial</div>
+        <div style="font-size:10px;color:#2a4a7e" id="exec-date"></div>
+      </div>
+      <div class="exec-sc">
+        <div class="sc-n" id="sc-xp">42</div>
+        <div class="sc-m">/100</div>
+        <div class="sc-l">XP comercial hoje</div>
+      </div>
+      <div class="ex-prog"><div class="ex-pfill" id="ex-pf" style="width:42%"></div></div>
+      <div class="ex-pl" id="ex-pl">3 de 6 missões concluídas</div>
+    </div>
+    <div class="scroll-body" style="padding:14px 16px 20px">
+      <div class="sec-lbl" style="color:#3a5a8e">KPIs do dia</div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="sec-lbl" style="color:#3a5a8e;margin-top:4px">Missões comerciais</div>
+      <div id="exec-tasks"></div>
+      <div class="sec-lbl" style="color:#3a5a8e;margin-top:4px">Pipeline ativo</div>
+      <div class="pip-item"><div class="pip-av">MR</div><div style="flex:1"><div class="pip-n">Marcos Ribeiro</div><div class="pip-co">Distribuidora Norte</div></div><div class="pip-st pst1">1º contato</div></div>
+      <div class="pip-item"><div class="pip-av">JS</div><div style="flex:1"><div class="pip-n">Jana Souza</div><div class="pip-co">Mercado Boa Vista</div></div><div class="pip-st pst2">Follow-up</div></div>
+      <div class="pip-item"><div class="pip-av">CE</div><div style="flex:1"><div class="pip-n">Carlos Esteves</div><div class="pip-co">Atacadão Sul</div></div><div class="pip-st pst3">Proposta</div></div>
+      <button class="add-pipeline" onclick="toast('Em breve: adicionar contato ao pipeline 📋')"><i class="ti ti-plus" style="font-size:14px"></i> Adicionar ao pipeline</button>
+      <div class="xp-sum"><div class="xp-ic"><i class="ti ti-bolt" style="font-size:20px;color:var(--blue)"></i></div><div style="flex:1"><div class="xp-ea" id="xp-ea-exec">42 XP</div><div class="xp-ss">ganhos hoje no Modo Executivo</div></div><div style="font-size:12px;color:var(--yellow);white-space:nowrap">🔥 <span id="exec-streak">15</span> dias</div></div>
+    </div>
+    <div class="bnav" id="bnav-executivo"></div>
+  </div>
+
+  <!-- ══ IA MENTORA ══ -->
+  <div class="screen" id="sc-ia">
+    <div class="ia-hdr">
+      <div class="ia-av"><i class="ti ti-robot" style="font-size:20px;color:var(--purple)"></i></div>
+      <div style="flex:1">
+        <div class="ia-name">IA Mentora</div>
+        <div class="ia-stat"><div class="ia-online"></div>Online agora</div>
+      </div>
+      <i class="ti ti-dots" style="font-size:20px;color:#444"></i>
+    </div>
+    <div class="chat-area" id="chat-area"></div>
+    <div class="suggest-row" id="suggest-row"></div>
+    <div class="chat-input-row">
+      <input class="chat-inp" id="chat-inp" placeholder="Escreva aqui..." autocomplete="off">
+      <button class="chat-send" onclick="sendMsg()" aria-label="Enviar"><i class="ti ti-send" style="font-size:16px;color:#c4a8ff"></i></button>
+    </div>
+    <div class="bnav" id="bnav-ia"></div>
+  </div>
+
+  <!-- BOOK DETAIL OVERLAY -->
+  <div class="bdetail" id="bdetail">
+    <div class="bd-hdr">
+      <button class="bd-back" onclick="closeBook()"><i class="ti ti-arrow-left"></i></button>
+      <div class="bd-ht" id="bd-ht">Resumo</div>
+    </div>
+    <div class="bd-body" id="bd-body"></div>
+  </div>
+
+  <!-- RESET PANEL -->
+  <div id="reset-panel" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;align-items:center;justify-content:center;">
+    <div style="background:#0f0d1c;border:0.5px solid #3d2a6e;border-radius:16px;padding:24px;margin:20px;max-width:340px;width:100%">
+      <div style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px">⚙️ Configurações</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:20px">Gerencie seus dados</div>
+      <label style="display:block;font-size:12px;color:var(--text2);margin-bottom:6px">Seu nome no app</label>
+      <input id="name-inp" style="width:100%;background:#080810;border:0.5px solid var(--border2);border-radius:9px;padding:10px 14px;font-size:13px;color:var(--text);font-family:inherit;outline:none;margin-bottom:12px" placeholder="Ex: Lucas">
+      <label style="display:block;font-size:12px;color:var(--text2);margin-bottom:6px">Dias atuais de sequência</label>
+      <input id="days-inp" type="number" min="0" style="width:100%;background:#080810;border:0.5px solid var(--border2);border-radius:9px;padding:10px 14px;font-size:13px;color:var(--text);font-family:inherit;outline:none;margin-bottom:16px" placeholder="Ex: 15">
+      <button onclick="saveSettings()" style="width:100%;background:var(--purple-mid);border:none;color:#c4a8ff;padding:12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:8px">Salvar</button>
+      <button onclick="resetAll()" style="width:100%;background:#1a0808;border:0.5px solid #4a1515;color:var(--red);padding:12px;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit;margin-bottom:8px">Resetar tudo (recomeçar do dia 0)</button>
+      <button onclick="closeReset()" style="width:100%;background:transparent;border:0.5px solid var(--border);color:var(--muted);padding:10px;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+// ════════════════════════════════
+// STATE + LOCALSTORAGE
+// ════════════════════════════════
+var STATE_KEY = 'spartan_v1';
+
+function defaultState() {
+  return {
+    name: 'Spartan #1042',
+    days: 15,
+    xp: 450,
+    missionsToday: {},
+    execTasksToday: {},
+    booksRead: ['spin','amigos','pairico','babilonia'],
+    pipelineContacts: [
+      {initials:'MR',name:'Marcos Ribeiro',company:'Distribuidora Norte',stage:'1º contato',stClass:'pst1'},
+      {initials:'JS',name:'Jana Souza',company:'Mercado Boa Vista',stage:'Follow-up',stClass:'pst2'},
+      {initials:'CE',name:'Carlos Esteves',company:'Atacadão Sul',stage:'Proposta',stClass:'pst3'},
+    ],
+    chatHistory: [],
+    lastReset: new Date().toDateString()
+  };
+}
+
+function loadState() {
+  try {
+    var s = JSON.parse(localStorage.getItem(STATE_KEY));
+    return s ? Object.assign(defaultState(), s) : defaultState();
+  } catch(e) { return defaultState(); }
+}
+
+function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(S)); }
+
+var S = loadState();
+
+// Reset daily missions if new day
+(function() {
+  var today = new Date().toDateString();
+  if (S.lastReset !== today) {
+    S.missionsToday = {};
+    S.execTasksToday = {};
+    S.lastReset = today;
+    saveState();
+  }
+})();
+
+// ════════════════════════════════
+// NAV
+// ════════════════════════════════
+var NAV = [
+  {id:'home',       icon:'ti-home',         label:'Home'},
+  {id:'emergency',  icon:'ti-alert-triangle',label:'Emergência'},
+  {id:'biblioteca', icon:'ti-book',          label:'Biblioteca'},
+  {id:'niveis',     icon:'ti-chart-line',    label:'Níveis'},
+  {id:'marcos',     icon:'ti-trophy',        label:'Marcos'},
+  {id:'executivo',  icon:'ti-briefcase',     label:'Executivo',  exec:true},
+  {id:'ia',         icon:'ti-robot',         label:'Mentora'},
+];
+
+function buildNavs(active) {
+  NAV.forEach(function(sc) {
+    var el = document.getElementById('bnav-' + sc.id);
+    if (!el) return;
+    el.innerHTML = NAV.map(function(n) {
+      var a = n.id === active;
+      return '<div class="bni' + (n.exec ? ' exec-t' : '') + (a ? ' active' : '') + '" onclick="go(\'' + n.id + '\')">' +
+        '<i class="ti ' + n.icon + '"></i><span>' + n.label + '</span></div>';
+    }).join('');
+  });
+}
+
+function go(name) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  var t = document.getElementById('sc-' + name);
+  if (t) t.classList.add('active');
+  buildNavs(name);
+  if (name === 'biblioteca') renderBooks('all');
+  if (name === 'marcos') renderMarcos();
+  if (name === 'ia' && S.chatHistory.length === 0) initChat();
+}
+
+buildNavs('home');
+
+// ════════════════════════════════
+// HOME
+// ════════════════════════════════
+var DAY_MESSAGES = {
+  1:  'Você começou. Isso já é mais do que a maioria.',
+  3:  'Poucos começam. Você começou.',
+  7:  'Você venceu uma semana inteira.',
+  15: 'Seu cérebro já está aprendendo novos caminhos.',
+  30: 'Você está provando que controla suas escolhas.',
+  60: 'Disciplina está se tornando identidade.',
+  90: 'Você está construindo um novo padrão.',
+};
+
+function getDayMsg(d) {
+  var keys = Object.keys(DAY_MESSAGES).map(Number).sort(function(a,b){return b-a;});
+  for (var i = 0; i < keys.length; i++) { if (d >= keys[i]) return DAY_MESSAGES[keys[i]]; }
+  return 'Um passo de cada vez. Você está no caminho.';
+}
+
+var MISSIONS = [
+  {id:'phys', icon:'ti-run',   color:'#1a1030', ic:'var(--purple)', name:'20 min de exercício físico',   meta:'Missão física',   xp:50},
+  {id:'read', icon:'ti-book',  color:'#0d1a2e', ic:'var(--blue)',   name:'Ler resumo na biblioteca',      meta:'Missão mental',   xp:40},
+  {id:'fin',  icon:'ti-coin',  color:'#1a1a08', ic:'var(--yellow)', name:'Registrar receita ou gasto',    meta:'Missão financeira',xp:30},
+  {id:'comm', icon:'ti-phone', color:'#1a0808', ic:'var(--red)',    name:'Prospectar 3 clientes',         meta:'Modo Executivo',  xp:60},
+  {id:'med',  icon:'ti-brain', color:'#081a18', ic:'#34d399',       name:'10 min de meditação ou leitura','meta':'Missão mental', xp:30},
+];
+
+function getLevel(days) {
+  if (days >= 91) return {num:5, name:'Elite',      range:'91–180 dias'};
+  if (days >= 46) return {num:4, name:'Evolução',   range:'46–90 dias'};
+  if (days >= 22) return {num:3, name:'Controle',   range:'22–45 dias'};
+  if (days >= 8)  return {num:2, name:'Disciplina', range:'8–21 dias'};
+  return              {num:1, name:'Iniciante',  range:'0–7 dias'};
+}
+
+function calcXP() {
+  return MISSIONS.reduce(function(sum, m) { return sum + (S.missionsToday[m.id] ? m.xp : 0); }, 0);
+}
+
+function updateHomeUI() {
+  var lv = getLevel(S.days);
+  document.getElementById('lv-badge').textContent = 'Nível ' + lv.num + ' — ' + lv.name;
+  document.getElementById('streak-label').textContent = S.days + ' dias';
+  document.getElementById('day-count').textContent = S.days;
+  document.getElementById('day-msg').textContent = getDayMsg(S.days);
+  document.getElementById('av-name').textContent = S.name;
+
+  var totalXP = S.xp;
+  var cap = lv.num * 1000;
+  var pct = Math.min(Math.round((totalXP % 1000) / 10), 100);
+  document.getElementById('xp-lbl').textContent = (totalXP % 1000) + ' / 1000 XP';
+  document.getElementById('xp-fill').style.width = pct + '%';
+  document.getElementById('xp-sub').textContent = (1000 - (totalXP % 1000)) + ' XP para Nível ' + (lv.num + 1);
+  if (lv.num >= 5) document.getElementById('xp-sub').textContent = 'Nível máximo atingido!';
+
+  var missHtml = MISSIONS.map(function(m) {
+    var done = !!S.missionsToday[m.id];
+    return '<div class="miss-item' + (done ? ' done' : '') + '" onclick="toggleMission(\'' + m.id + '\')">' +
+      '<div class="miss-ico" style="background:' + m.color + '"><i class="ti ' + m.icon + '" style="font-size:17px;color:' + m.ic + '"></i></div>' +
+      '<div class="miss-info"><div class="miss-name">' + m.name + '</div><div class="miss-meta">+' + m.xp + ' XP · ' + m.meta + '</div></div>' +
+      '<div class="chk' + (done ? ' done' : '') + '">' + (done ? '<i class="ti ti-check" style="font-size:12px;color:var(--green)"></i>' : '') + '</div>' +
+      '</div>';
+  }).join('');
+  document.getElementById('miss-list').innerHTML = missHtml;
+}
+
+function toggleMission(id) {
+  var m = MISSIONS.find(function(x) { return x.id === id; });
+  if (!m) return;
+  if (S.missionsToday[id]) {
+    delete S.missionsToday[id];
+    S.xp = Math.max(0, S.xp - m.xp);
+  } else {
+    S.missionsToday[id] = true;
+    S.xp += m.xp;
+    toast('+' + m.xp + ' XP · ' + m.meta + ' concluída! 🎯');
+  }
+  saveState();
+  updateHomeUI();
+}
+
+updateHomeUI();
+
+// ════════════════════════════════
+// BIBLIOTECA
+// ════════════════════════════════
+var BOOKS = [
+  {id:'spin',    cat:'vendas',   title:'Spin Selling',                         author:'Neil Rackham',   icon:'📞', bg:'#0d1a2e', tag:'ts', tagL:'Vendas',    locked:false},
+  {id:'receita', cat:'vendas',   title:'Receita Previsível',                   author:'Aaron Ross',     icon:'📈', bg:'#0d1a2e', tag:'ts', tagL:'Vendas',    locked:false},
+  {id:'desaf',   cat:'vendas',   title:'A Venda Desafiadora',                  author:'Matthew Dixon',  icon:'🏆', bg:'#0d1a2e', tag:'ts', tagL:'Vendas',    locked:true,  lockLv:'Nível 3'},
+  {id:'amigos',  cat:'vendas',   title:'Como Fazer Amigos e Influenciar',      author:'Dale Carnegie',  icon:'🤝', bg:'#0d1a2e', tag:'ts', tagL:'Vendas',    locked:false},
+  {id:'pairico', cat:'empreend', title:'Pai Rico Pai Pobre',                   author:'R. Kiyosaki',    icon:'💰', bg:'#1a0d2e', tag:'te', tagL:'Empreend.', locked:false},
+  {id:'sonho',   cat:'empreend', title:'Sonho Grande',                         author:'C. Correa',      icon:'🌊', bg:'#1a0d2e', tag:'te', tagL:'Empreend.', locked:true,  lockLv:'Nível 4'},
+  {id:'startup', cat:'empreend', title:'A Startup Enxuta',                     author:'Eric Ries',      icon:'🚀', bg:'#1a0d2e', tag:'te', tagL:'Empreend.', locked:true,  lockLv:'Nível 4'},
+  {id:'g2g',     cat:'negocios', title:'Good to Great',                        author:'Jim Collins',    icon:'📊', bg:'#0a1a0a', tag:'tn', tagL:'Negócios',  locked:true,  lockLv:'Nível 4'},
+  {id:'oceano',  cat:'negocios', title:'Estratégia do Oceano Azul',            author:'Kim & Mauborgne',icon:'🌊', bg:'#0a1a0a', tag:'tn', tagL:'Negócios',  locked:true,  lockLv:'Nível 4'},
+  {id:'babilonia',cat:'financas',title:'O Homem Mais Rico da Babilônia',       author:'George Clason',  icon:'🏛', bg:'#1a1a0d', tag:'tf', tagL:'Finanças',  locked:false},
+  {id:'psicofin',cat:'financas', title:'Psicologia Financeira',                author:'Morgan Housel',  icon:'🧠', bg:'#1a1a0d', tag:'tf', tagL:'Finanças',  locked:true,  lockLv:'Nível 3'},
+  {id:'conde',   cat:'romance',  title:'O Conde de Monte Cristo',              author:'Alexandre Dumas',icon:'⚔️', bg:'#1a0d10', tag:'tr', tagL:'Romance',   locked:true,  lockLv:'Nível 5'},
+  {id:'orgulho', cat:'romance',  title:'Orgulho e Preconceito',                author:'Jane Austen',    icon:'🌹', bg:'#1a0d10', tag:'tr', tagL:'Romance',   locked:true,  lockLv:'Nível 5'},
+];
+
+var TAG_CSS = { ts:'background:#0d1a2e;color:var(--blue)', te:'background:#1a0d2e;color:var(--purple)', tn:'background:#0a1a0a;color:#34d399', tf:'background:#1a1a0d;color:var(--yellow)', tr:'background:#1a0d10;color:var(--red)' };
+
+var BOOK_DETAILS = {
+  spin:{
+    time:'18 min', level:'Nível 2',
+    chapters:[
+      {
+        num:'Capítulo 1', title:'Por que a maioria das técnicas de venda não funciona em grandes negócios',
+        body:'<p>Neil Rackham passou 12 anos pesquisando mais de 35.000 visitas de vendas em 27 países. A conclusão foi surpreendente: as técnicas clássicas de fechamento — criar urgência, fazer perguntas fechadas, listar benefícios — funcionam em vendas pequenas, mas <strong>prejudicam ativamente vendas complexas</strong>.</p><p>Em uma venda de alto valor, o cliente percebe a manipulação. Cada técnica de pressão aumenta a resistência. O vendedor que "fecha" com força em uma venda grande está destruindo a confiança que vai precisar para renovar o contrato.</p>',
+        quote:'A eficácia de um vendedor não está em quantas técnicas ele usa, mas em quão bem ele entende o problema do cliente.',
+        action:null
+      },
+      {
+        num:'Capítulo 2', title:'O modelo SPIN — 4 tipos de perguntas que fecham vendas',
+        body:'<p><strong>S — Situação:</strong> Mapeie o contexto. "Quantos distribuidores você atende hoje?" Use com moderação — o cliente já sabe a resposta e se cansa de perguntas óbvias. Máximo 2 ou 3 por visita.</p><p><strong>P — Problema:</strong> Descubra as dores. "Você tem dificuldade em manter o estoque dos produtos certos?" O cliente começa a perceber que tem um problema real.</p><p><strong>I — Implicação:</strong> Amplifique a dor. "Se o estoque falha, quantas vendas você perde por mês? Isso impacta o faturamento de quanto?" Aqui o problema vira urgência.</p><p><strong>N — Necessidade:</strong> Faça o cliente verbalizar a solução. "Como seria para você ter um fornecedor que garante reposição em 48 horas?" Quando o cliente diz o benefício em voz própria, ele já está convencido.</p>',
+        quote:'O cliente que descreve a solução com as próprias palavras já tomou a decisão de comprar.',
+        action:{label:'Aplicação prática para distribuidores', text:'Na sua próxima visita, prepare 2 perguntas de Situação, 2 de Problema e 1 de Implicação antes de sair. Não improvise o SPIN — escreva as perguntas antes da reunião.'}
+      },
+      {
+        num:'Capítulo 3', title:'Benefícios x Vantagens — o erro que todo vendedor comete',
+        body:'<p>A maioria dos vendedores confunde vantagens com benefícios. <strong>Vantagem</strong> é uma característica do produto: "Nosso produto tem prazo de validade de 18 meses." <strong>Benefício</strong> é o que isso resolve para o cliente: "Você pode comprar em volume sem risco de perda."</p><p>Benefícios só existem se houver uma Necessidade expressa pelo cliente. Se você fala de benefícios antes de identificar a necessidade, está listando características que o cliente não pediu.</p>',
+        quote:'Um benefício sem necessidade é só mais ruído na cabeça do cliente.',
+        action:{label:'Exercício de hoje', text:'Pegue 3 características do seu produto. Para cada uma, escreva: qual problema do distribuidor ela resolve? Agora só fale dessa característica quando o cliente mencionar esse problema.'}
+      }
+    ],
+    audioText:'Spin Selling, de Neil Rackham. Por que a maioria das técnicas de venda não funciona? Rackham pesquisou 35 mil visitas de vendas em 27 países e descobriu que técnicas clássicas de fechamento prejudicam vendas complexas. O modelo SPIN usa quatro tipos de perguntas: Situação, para mapear o contexto. Problema, para descobrir dores. Implicação, para amplificar a urgência. E Necessidade, para fazer o cliente verbalizar a solução. Quando o cliente descreve a solução com as próprias palavras, ele já está convencido. O segredo está em entender profundamente o problema antes de falar qualquer coisa sobre o seu produto.'
+  },
+
+  receita:{
+    time:'15 min', level:'Nível 2',
+    chapters:[
+      {
+        num:'Capítulo 1', title:'O mito do vendedor herói',
+        body:'<p>A maioria das empresas depende de um ou dois vendedores excepcionais para gerar resultado. Quando essas pessoas saem, o negócio para. Aaron Ross chama isso de "o mito do vendedor herói" — e explica por que é uma armadilha fatal.</p><p>A solução não é contratar mais vendedores estrelas. É <strong>construir um sistema de geração de receita previsível</strong> que funcione independente de indivíduos. Um processo que qualquer pessoa treinada consiga operar.</p>',
+        quote:'Se o seu crescimento depende de um herói, você não tem um negócio — você tem uma aposta.',
+        action:null
+      },
+      {
+        num:'Capítulo 2', title:'Separe as funções — o princípio mais importante do livro',
+        body:'<p>Ross trabalhou na Salesforce e criou o sistema que levou a empresa de zero a 100 milhões de dólares. O segredo foi separar três funções que a maioria das empresas mistura:</p><p><strong>1. Prospecção (SDR):</strong> Só busca novos leads. Não fecha, não faz follow-up, não atende clientes. Foco total em abrir portas.<br><strong>2. Fechamento (Account Executive):</strong> Só fecha as oportunidades que o prospector qualificou. Não prospecta.<br><strong>3. Sucesso do cliente:</strong> Mantém e expande contas existentes.</p><p>Quando uma pessoa faz as três coisas, ela é medíocre nas três. A separação cria excelência em cada etapa.</p>',
+        quote:'Especialização não é luxo. É o que transforma vendas caóticas em receita previsível.',
+        action:{label:'Aplicação na sua operação', text:'Você está fazendo prospecção e atendimento ao mesmo tempo? Reserve um bloco fixo de 1 hora por dia — de segunda a sexta — exclusivamente para prospectar. Sem atender clientes existentes nesse horário.'}
+      },
+      {
+        num:'Capítulo 3', title:'Cold email que funciona — a abordagem correta',
+        body:'<p>Cold call tem taxa de resposta abaixo de 1%. Cold email bem feito atinge 5% a 10%. A diferença está na personalização e na ausência de pitch.</p><p>Um cold email eficaz tem 4 elementos: <strong>Linha de assunto curiosa</strong> (não vendedora). <strong>Primeira frase sobre o cliente</strong>, não sobre você. <strong>Conexão específica</strong> com o negócio dele. <strong>Uma única pergunta</strong> de baixo compromisso no final — nunca um pedido de reunião imediato.</p>',
+        quote:'O objetivo do cold email não é vender. É iniciar uma conversa.',
+        action:{label:'Modelo para sua próxima prospecção', text:'Assunto: [Nome do mercado] + [seu produto]\nCorpo: Vi que você trabalha com [segmento]. Distribuidores nesse setor costumam ter dificuldade com [problema]. Isso acontece com você também? Abs, [seu nome]'}
+      }
+    ],
+    audioText:'Receita Previsível, de Aaron Ross. O crescimento do seu negócio depende de uma pessoa só? Isso é uma armadilha. Aaron Ross criou o sistema que levou a Salesforce de zero a 100 milhões de dólares separando três funções: prospecção, fechamento e sucesso do cliente. Quando uma pessoa faz tudo, ela é medíocre em tudo. Cold email bem personalizado tem taxa de resposta de 5 a 10 por cento, contra menos de 1 por cento do cold call. O objetivo não é vender no primeiro contato — é iniciar uma conversa. Reserve uma hora fixa por dia só para prospectar. Sem exceções.'
+  },
+
+  amigos:{
+    time:'20 min', level:'Nível 2',
+    chapters:[
+      {
+        num:'Capítulo 1', title:'O princípio fundamental de lidar com pessoas',
+        body:'<p>Dale Carnegie publicou este livro em 1936. Mais de 30 milhões de cópias vendidas. Por quê? Porque ele descobriu algo que nunca muda: <strong>todo ser humano quer se sentir importante</strong>.</p><p>Críticas, reclamações e julgamentos nunca mudam comportamento de forma duradoura. Eles criam ressentimento. A única forma de mudar alguém é fazendo com que essa pessoa queira mudar.</p>',
+        quote:'Critique o comportamento, jamais a pessoa. Mas na prática, nem o comportamento — mostre o caminho melhor.',
+        action:null
+      },
+      {
+        num:'Capítulo 2', title:'Seis maneiras de fazer as pessoas gostarem de você',
+        body:'<p><strong>1. Interesse genuíno:</strong> Faça perguntas sobre a vida e o negócio do outro. Ouça de verdade. As pessoas adoram falar sobre si mesmas.</p><p><strong>2. Sorria:</strong> Simples, mas funciona. Um sorriso diz "estou feliz em estar aqui com você". É impossível simular um sorriso que chegue aos olhos — você precisa sentir.</p><p><strong>3. Nome:</strong> O nome de uma pessoa é, para ela, o som mais agradável que existe. Use-o na conversa. Em vendas, use 3 vezes no mínimo.</p><p><strong>4. Escute:</strong> Seja um bom ouvinte. Encoraje o outro a falar sobre si. A maioria das pessoas está pensando no que vai dizer — não no que estão ouvindo.</p><p><strong>5. Interesse dos outros:</strong> Fale sobre o que interessa ao outro, não a você.</p><p><strong>6. Importância sincera:</strong> Faça a outra pessoa se sentir importante. E faça isso de verdade.</p>',
+        quote:'Você pode fazer mais amigos em dois meses interessando-se nas outras pessoas do que em dois anos tentando fazer as outras pessoas se interessarem em você.',
+        action:{label:'Para sua próxima visita comercial', text:'Antes de entrar na reunião: descubra algo sobre o cliente — o time que ele torce, a cidade onde cresceu, um projeto recente. Comece a conversa sobre isso. Não sobre o produto.'}
+      },
+      {
+        num:'Capítulo 3', title:'Como influenciar sem manipular',
+        body:'<p>A diferença entre influência e manipulação é simples: <strong>influência cria valor para os dois lados, manipulação extrai valor de um lado só</strong>.</p><p>Para convencer alguém, comece concordando. Nunca inicie com "mas" ou "no entanto". Deixe o outro salvar a face — mesmo quando ele está errado. E quando você precisa mudar a opinião de alguém, faça perguntas que levem ele mesmo a chegar na conclusão certa.</p>',
+        quote:'A melhor forma de vencer uma discussão é evitá-la.',
+        action:{label:'Regra de ouro para vendas', text:'Na próxima vez que um cliente objeitar ao preço, não contra-argumente. Pergunte: "O que faria esse investimento valer a pena para você?" Deixe ele dizer o valor. Então entregue esse valor.'}
+      }
+    ],
+    audioText:'Como Fazer Amigos e Influenciar Pessoas, de Dale Carnegie. Publicado em 1936, com 30 milhões de cópias vendidas. Por quê? Porque Carnegie descobriu algo que nunca muda: todo ser humano quer se sentir importante. Críticas nunca mudam comportamento de forma duradoura — só criam ressentimento. Use o nome do cliente pelo menos 3 vezes na conversa. Ouça de verdade, não para responder, mas para entender. E antes de qualquer reunião comercial, descubra algo sobre a vida do cliente e comece falando sobre isso. A influência verdadeira cria valor para os dois lados.'
+  },
+
+  pairico:{
+    time:'16 min', level:'Nível 2',
+    chapters:[
+      {
+        num:'Capítulo 1', title:'A lição que a escola não ensina',
+        body:'<p>Robert Kiyosaki cresceu com dois pais: o biológico, muito educado e sempre sem dinheiro — o pai pobre. E o pai do seu melhor amigo, que largou o ensino médio e se tornou um dos homens mais ricos do Havaí — o pai rico.</p><p>A diferença não era inteligência nem esforço. Era <strong>o que cada um acreditava sobre dinheiro</strong>. O pai pobre dizia "não posso me dar ao luxo disso". O pai rico dizia "como posso me dar ao luxo disso?" Uma frase fecha a mente. A outra abre possibilidades.</p>',
+        quote:'A mente é seu bem mais poderoso. Se bem treinada, pode criar uma fortuna. Se mal treinada, pode criar pobreza.',
+        action:null
+      },
+      {
+        num:'Capítulo 2', title:'A diferença entre ativo e passivo — o conceito mais importante',
+        body:'<p>O conceito central do livro é brutalmente simples: <strong>ativo é o que coloca dinheiro no seu bolso. Passivo é o que tira dinheiro do seu bolso.</strong></p><p>A casa própria que você mora é um passivo — ela gera IPTU, manutenção, seguro e não gera renda. Um imóvel alugado é um ativo — gera renda mensal. O carro é um passivo. Um negócio que funciona sem você é um ativo.</p><p>Os ricos compram ativos primeiro. A classe média compra passivos achando que são ativos. A diferença entre essas duas decisões repetidas ao longo de 20 anos é a diferença entre liberdade financeira e dívida eterna.</p>',
+        quote:'Os ricos fazem com que o dinheiro trabalhe por eles. Os pobres e a classe média trabalham pelo dinheiro.',
+        action:{label:'Exercício financeiro de hoje', text:'Liste tudo que você possui em duas colunas: Ativos (geram dinheiro) e Passivos (custam dinheiro). Seja honesto. A maioria das pessoas descobre que tem muito mais passivos do que imagina. Esse é o ponto de partida.'}
+      },
+      {
+        num:'Capítulo 3', title:'Por que pagar a si mesmo primeiro muda tudo',
+        body:'<p>A maioria das pessoas paga suas contas e guarda o que sobra. O problema: quase nunca sobra nada. O pai rico ensinava o oposto: <strong>pague a si mesmo primeiro</strong>. Separe para investimento antes de pagar qualquer conta.</p><p>Isso cria pressão positiva — você é forçado a ser criativo para pagar o resto. A pressão financeira é um professor brutal mas eficaz.</p>',
+        quote:'Se você trabalha por dinheiro, você transfere o poder para o seu empregador. Se o dinheiro trabalha por você, você mantém o poder.',
+        action:{label:'Ação para esta semana', text:'Abra uma conta separada. Chame de "Ativos". No próximo pagamento que receber, transfira 10% imediatamente para essa conta antes de pagar qualquer coisa. Não mexa nesse dinheiro por 90 dias.'}
+      }
+    ],
+    audioText:'Pai Rico Pai Pobre, de Robert Kiyosaki. Dois pais, duas mentalidades completamente diferentes sobre dinheiro. O pai pobre dizia: não posso me dar ao luxo disso. O pai rico perguntava: como posso me dar ao luxo disso? Ativo é tudo que coloca dinheiro no seu bolso. Passivo é tudo que tira. Os ricos compram ativos. A classe média compra passivos achando que são ativos. A casa própria onde você mora é um passivo. Um imóvel alugado é um ativo. Pague a si mesmo primeiro — separe 10 por cento para investimento antes de qualquer conta. A diferença entre essas decisões repetidas por 20 anos é a liberdade financeira ou a dívida eterna.'
+  },
+
+  babilonia:{
+    time:'12 min', level:'Nível 2',
+    chapters:[
+      {
+        num:'Capítulo 1', title:'O homem mais rico da Babilônia',
+        body:'<p>Arkad era o homem mais rico de Babilônia. Seus amigos, que estudaram junto com ele e trabalharam tanto quanto ele, queriam saber o segredo. A resposta de Arkad foi simples e poderosa: <strong>"Uma parte de tudo que ganho é minha para guardar."</strong></p><p>Não uma parte grande. Pelo menos um décimo. Antes de pagar o senhorio, o açougueiro, o alfaiate — pague a si mesmo. Esse único hábito, mantido por anos, é a base de toda fortuna.</p>',
+        quote:'Uma parte de tudo que você ganha é sua para guardar. Não menos que um décimo, não importa o quanto ganhe.',
+        action:null
+      },
+      {
+        num:'Capítulo 2', title:'As sete curas para uma bolsa vazia',
+        body:'<p><strong>1ª cura — Inicie a bolsa engordando:</strong> Guarde 10% de tudo. Sem exceção.<br><strong>2ª cura — Controle seus gastos:</strong> Não confunda necessidades com desejos.<br><strong>3ª cura — Multiplique seu ouro:</strong> Invista. Dinheiro parado perde valor.<br><strong>4ª cura — Proteja do perda:</strong> Invista só onde o principal está seguro.<br><strong>5ª cura — Faça sua moradia ser um investimento:</strong> Seja dono do lugar onde vive.<br><strong>6ª cura — Garanta sua renda futura:</strong> Previdência, seguro, reserva de emergência.<br><strong>7ª cura — Aumente sua habilidade de ganhar:</strong> Invista em conhecimento e capacidade.</p>',
+        quote:'Ouro vem com alegria para o homem que poupa pelo menos um décimo de seus ganhos para construir uma herança para sua família.',
+        action:{label:'As duas regras de ouro', text:'Regra 1: Nunca invista em algo que você não entende completamente. Regra 2: Nunca se deixe convencer por promessas de retorno extraordinário. Se parece bom demais, é armadilha.'}
+      },
+      {
+        num:'Capítulo 3', title:'O ouro e o trabalho',
+        body:'<p>Babilônia nos ensina que riqueza não é questão de sorte ou herança. É questão de <strong>decisões simples repetidas por muito tempo</strong>. Guardar antes de gastar. Investir com sabedoria. Aprender continuamente.</p><p>O tempo é o aliado mais poderoso de quem poupa cedo. Dez por cento de tudo que você ganha, investido consistentemente, cria uma montanha de valor ao longo de uma vida.</p>',
+        quote:'A riqueza é como uma árvore — cresce de uma pequena semente. Quanto mais cedo você planta a semente, mais cedo a árvore cresce.',
+        action:{label:'Passo concreto agora', text:'Calcule 10% do que você recebeu este mês. Essa é a quantia mínima que deveria estar investida. Se não está, comece hoje. Não no mês que vem. Hoje.'}
+      }
+    ],
+    audioText:'O Homem Mais Rico da Babilônia, de George Clason. Uma parte de tudo que você ganha é sua para guardar — não menos que um décimo. Esse único hábito, mantido por anos, é a base de toda fortuna. As sete curas para uma bolsa vazia: guarde 10 por cento de tudo. Controle seus gastos. Multiplique seu ouro através de investimentos. Proteja o principal. Seja dono do lugar onde vive. Garanta sua renda futura. E nunca pare de aprender. Nunca invista em algo que você não entende completamente. O tempo é o aliado mais poderoso de quem começa a poupar cedo.'
+  }
+};
+
+var CATS = [{id:'all',label:'Todos'},{id:'vendas',label:'Vendas'},{id:'empreend',label:'Empreend.'},{id:'negocios',label:'Negócios'},{id:'financas',label:'Finanças'},{id:'romance',label:'Romance'}];
+var activeCat = 'all';
+
+function renderBooks(cat) {
+  activeCat = cat;
+  document.getElementById('cats-bar').innerHTML = CATS.map(function(c) {
+    return '<button class="cat-b' + (c.id === cat ? ' active' : '') + '" onclick="renderBooks(\'' + c.id + '\')">' + c.label + '</button>';
+  }).join('');
+
+  var filtered = cat === 'all' ? BOOKS : BOOKS.filter(function(b) { return b.cat === cat; });
+  var readCount = BOOKS.filter(function(b) { return S.booksRead.indexOf(b.id) > -1; }).length;
+  document.getElementById('books-read-pill').textContent = readCount + ' lidos';
+
+  document.getElementById('books-list').innerHTML = filtered.map(function(b) {
+    var read = S.booksRead.indexOf(b.id) > -1;
+    var click = b.locked ? '' : 'onclick="openBook(\'' + b.id + '\')"';
+    return '<div class="book-card' + (b.locked ? ' locked' : '') + '" ' + click + '>' +
+      (b.locked ? '<div class="lk-badge"><i class="ti ti-lock" style="font-size:10px"></i>' + b.lockLv + '</div>' : '') +
+      '<div class="book-cv" style="background:' + b.bg + '">' + b.icon + '</div>' +
+      '<div class="book-inf"><div>' +
+        '<div class="book-t">' + b.title + '</div>' +
+        '<div class="book-a">' + b.author + '</div>' +
+      '</div><div class="book-m">' +
+        '<div class="btag" style="' + TAG_CSS[b.tag] + '">' + b.tagL + '</div>' +
+        '<div class="book-rd' + (read ? ' done' : '') + '">' + (read ? '<i class="ti ti-check" style="font-size:10px"></i> Lido' : 'Não lido') + '</div>' +
+        (!b.locked ? '<div style="font-size:10px;color:var(--yellow);margin-left:auto">+40 XP</div>' : '') +
+      '</div></div></div>';
+  }).join('');
+}
+
+// ── READER STATE ──
+var currentBookId = null;
+var readerTab = 'read';
+var audioSynth = window.speechSynthesis;
+var audioUtterance = null;
+var audioPlaying = false;
+var audioSpeed = 1;
+var audioPaused = false;
+var audioProgress = 0;
+var audioProgressTimer = null;
+var audioEstimatedDuration = 0;
+
+function openBook(id) {
+  var b = BOOKS.find(function(x) { return x.id === id; });
+  if (!b) return;
+  currentBookId = id;
+  readerTab = 'read';
+  stopAudio();
+  document.getElementById('bd-ht').textContent = b.title;
+  renderBookDetail(id);
+  document.getElementById('bdetail').classList.add('open');
+}
+
+function renderBookDetail(id) {
+  var b = BOOKS.find(function(x) { return x.id === id; });
+  var d = BOOK_DETAILS[id];
+  var read = S.booksRead.indexOf(id) > -1;
+  var hasDetail = !!d;
+
+  // HERO header (shared)
+  var hero = '<div class="reader-hero">' +
+    '<div class="bd-cvr" style="background:' + b.bg + ';width:70px;height:96px;border-radius:10px;font-size:38px;flex-shrink:0">' + b.icon + '</div>' +
+    '<div style="flex:1;padding-top:4px">' +
+      '<div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.3">' + b.title + '</div>' +
+      '<div style="font-size:12px;color:var(--text3);margin-bottom:10px">' + b.author + '</div>' +
+      '<div class="reader-meta-pills">' +
+        '<div class="r-pill">' + (hasDetail ? d.time : '15 min') + '</div>' +
+        '<div class="r-pill">+40 XP</div>' +
+        '<div class="r-pill">' + (hasDetail ? d.level : 'Nível 2') + '</div>' +
+        (read ? '<div class="r-pill" style="color:var(--green);border-color:#1a3a1a;background:#0d1a0d"><i class="ti ti-check" style="font-size:10px"></i> Lido</div>' : '') +
+      '</div>' +
+    '</div></div>';
+
+  // TABS
+  var tabs = '<div class="reader-tabs">' +
+    '<div class="reader-tab ' + (readerTab==='read'?'active':'') + '" onclick="switchReaderTab(\'read\')"><i class="ti ti-book" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>Leitura</div>' +
+    '<div class="reader-tab ' + (readerTab==='audio'?'active':'') + '" onclick="switchReaderTab(\'audio\')"><i class="ti ti-headphones" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>Áudio</div>' +
+    '</div>';
+
+  // MARK BUTTON
+  var markBtn = '<div style="padding:0 16px 20px"><button class="bd-act" onclick="markRead(\'' + id + '\')" style="margin-top:0">' +
+    (read ? '<i class="ti ti-rotate-ccw"></i>  Marcar como não lido' : '<i class="ti ti-check"></i>  Concluir leitura · +40 XP') +
+    '</button></div>';
+
+  var content = '';
+
+  if (readerTab === 'read') {
+    if (hasDetail && d.chapters) {
+      // Progress bar
+      var readPct = read ? 100 : 0;
+      content += '<div class="reader-progress-bar"><div class="reader-progress-fill" id="read-prog-fill" style="width:' + readPct + '%"></div></div>';
+      content += '<div class="reader-pct" id="read-prog-pct">' + (read ? '100%' : 'Não iniciado') + '</div>';
+
+      // Chapters
+      content += '<div class="reader-content">';
+      d.chapters.forEach(function(ch, i) {
+        content += '<div class="reader-chapter" id="chapter-' + i + '">' +
+          '<div class="chapter-num">' + ch.num + '</div>' +
+          '<div class="chapter-title">' + ch.title + '</div>' +
+          '<div class="chapter-body">' + ch.body + '</div>';
+        if (ch.quote) {
+          content += '<div class="chapter-quote"><p>"' + ch.quote + '"</p></div>';
+        }
+        if (ch.action) {
+          content += '<div class="chapter-action"><div class="chapter-action-lbl"><i class="ti ti-bolt" style="font-size:10px;vertical-align:-1px"></i> ' + ch.action.label + '</div><p>' + ch.action.text + '</p></div>';
+        }
+        content += '</div>';
+        if (i < d.chapters.length - 1) {
+          content += '<div style="height:1px;background:var(--border);margin-bottom:24px"></div>';
+        }
+      });
+      content += '</div>';
+    } else {
+      content += '<div class="reader-content"><div class="bd-ins"><p>Resumo completo disponível em breve para este livro.</p></div></div>';
+    }
+    content += markBtn;
+
+  } else {
+    // AUDIO TAB
+    var hasAudio = hasDetail && d.audioText;
+    content += '<div class="audio-panel">';
+    content += '<div class="audio-cover" style="background:' + b.bg + '">' + b.icon + '</div>';
+    content += '<div class="audio-title">' + b.title + '</div>';
+    content += '<div class="audio-author">' + b.author + '</div>';
+
+    if (hasAudio) {
+      content += '<div class="audio-seek-wrap"><input type="range" class="audio-seek" id="audio-seek" min="0" max="100" value="0" oninput="seekAudio(this.value)"></div>';
+      content += '<div class="audio-times"><span id="audio-cur">0:00</span><span id="audio-dur">--:--</span></div>';
+      content += '<div class="audio-controls">' +
+        '<div class="audio-btn-sec" onclick="restartAudio()" title="Reiniciar"><i class="ti ti-player-skip-back"></i></div>' +
+        '<button class="audio-btn-main" id="audio-play-btn" onclick="toggleAudio(\'' + id + '\')"><i class="ti ti-player-play" id="audio-play-icon"></i></button>' +
+        '<div class="audio-btn-sec" onclick="stopAudio()" title="Parar"><i class="ti ti-player-stop"></i></div>' +
+        '</div>';
+      content += '<div class="audio-speed-row">' +
+        ['0.75','1','1.25','1.5','1.75','2'].map(function(sp) {
+          return '<button class="speed-btn ' + (parseFloat(sp)===audioSpeed?'active':'') + '" onclick="setSpeed(' + sp + ',this)">' + sp + 'x</button>';
+        }).join('') +
+        '</div>';
+      content += '<div class="audio-now-playing">' +
+        '<div class="audio-np-lbl"><i class="ti ti-quote" style="font-size:10px;vertical-align:-1px;margin-right:3px"></i>Trecho do resumo</div>' +
+        '<div class="audio-np-text" id="audio-np-text">' + d.audioText.substring(0,120) + '…</div>' +
+        '</div>';
+      content += '<div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:10px">' +
+        '<div style="font-size:10px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.08em"><i class="ti ti-info-circle" style="font-size:10px;vertical-align:-1px;margin-right:3px"></i>Sobre o áudio</div>' +
+        '<div style="font-size:12px;color:var(--text3);line-height:1.6">Narração por síntese de voz do dispositivo. Para melhor experiência, use fones de ouvido e ajuste a velocidade conforme preferir.</div>' +
+        '</div>';
+    } else {
+      content += '<div style="text-align:center;padding:30px 0;color:var(--muted)"><i class="ti ti-headphones-off" style="font-size:40px;display:block;margin-bottom:12px;opacity:.3"></i><div style="font-size:13px">Áudio disponível em breve</div></div>';
+    }
+    content += '</div>' + markBtn;
+  }
+
+  document.getElementById('bd-body').innerHTML = hero + tabs + content;
+}
+
+function switchReaderTab(tab) {
+  readerTab = tab;
+  if (tab === 'read') stopAudio();
+  renderBookDetail(currentBookId);
+  document.getElementById('bd-body').scrollTop = 0;
+}
+
+// ── AUDIO ENGINE (Web Speech API) ──
+var cachedVoices = [];
+function loadVoices() {
+  cachedVoices = audioSynth.getVoices();
+  if (!cachedVoices.length && audioSynth.onvoiceschanged !== undefined) {
+    audioSynth.onvoiceschanged = function() { cachedVoices = audioSynth.getVoices(); };
+  }
+}
+loadVoices();
+
+function getBestVoice() {
+  if (!cachedVoices.length) cachedVoices = audioSynth.getVoices();
+  return cachedVoices.find(function(v) { return v.lang === 'pt-BR'; }) ||
+         cachedVoices.find(function(v) { return v.lang.startsWith('pt'); }) ||
+         null;
+}
+
+function toggleAudio(id) {
+  if (audioPlaying && !audioPaused) {
+    pauseAudio();
+  } else if (audioPaused) {
+    resumeAudio();
+  } else {
+    startAudio(id);
+  }
+}
+
+function startAudio(id) {
+  var d = BOOK_DETAILS[id];
+  if (!d || !d.audioText) return;
+  stopAudio();
+  audioUtterance = new SpeechSynthesisUtterance(d.audioText);
+  audioUtterance.lang = 'pt-BR';
+  audioUtterance.rate = audioSpeed;
+  audioUtterance.pitch = 1;
+
+  var ptVoice = getBestVoice();
+  if (ptVoice) audioUtterance.voice = ptVoice;
+
+  audioEstimatedDuration = Math.round(d.audioText.length / (15 * audioSpeed));
+  audioProgress = 0;
+  audioPlaying = true;
+  audioPaused = false;
+
+  audioUtterance.onstart = function() { updateAudioUI(true); startProgressTimer(); };
+  audioUtterance.onend = function() { audioPlaying = false; audioPaused = false; audioProgress = audioEstimatedDuration; updateAudioUI(false); clearProgressTimer(); updateSeek(100); };
+  audioUtterance.onerror = function() { audioPlaying = false; audioPaused = false; clearProgressTimer(); };
+  audioUtterance.onboundary = function(e) {
+    if (d.audioText && e.charIndex !== undefined) {
+      var pct = Math.round((e.charIndex / d.audioText.length) * 100);
+      updateSeek(pct);
+      var el = document.getElementById('audio-np-text');
+      if (el) {
+        var start = Math.max(0, e.charIndex - 20);
+        var snippet = d.audioText.substring(start, e.charIndex + 100);
+        el.innerHTML = '…<span>' + snippet.substring(0,40) + '</span>' + snippet.substring(40) + '…';
+      }
+    }
+  };
+
+  audioSynth.speak(audioUtterance);
+}
+
+function pauseAudio() {
+  if (!audioPlaying) return;
+  audioSynth.pause();
+  audioPaused = true;
+  clearProgressTimer();
+  updateAudioUI(false);
+}
+
+function resumeAudio() {
+  if (!audioPaused) return;
+  audioSynth.resume();
+  audioPaused = false;
+  startProgressTimer();
+  updateAudioUI(true);
+}
+
+function stopAudio() {
+  audioSynth.cancel();
+  audioPlaying = false;
+  audioPaused = false;
+  audioProgress = 0;
+  clearProgressTimer();
+  var btn = document.getElementById('audio-play-icon');
+  if (btn) btn.className = 'ti ti-player-play';
+  updateSeek(0);
+  var cur = document.getElementById('audio-cur');
+  if (cur) cur.textContent = '0:00';
+}
+
+function restartAudio() {
+  stopAudio();
+  if (currentBookId) setTimeout(function() { startAudio(currentBookId); }, 100);
+}
+
+function setSpeed(sp, el) {
+  audioSpeed = parseFloat(sp);
+  document.querySelectorAll('.speed-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  if (audioPlaying) {
+    var wasPlaying = !audioPaused;
+    stopAudio();
+    if (wasPlaying && currentBookId) setTimeout(function() { startAudio(currentBookId); }, 100);
+  }
+}
+
+function seekAudio(val) {
+  // SpeechSynthesis doesn't support true seeking — restart with visual only
+  updateSeek(parseInt(val));
+}
+
+function updateSeek(pct) {
+  var s = document.getElementById('audio-seek');
+  if (s) s.value = pct;
+  var sec = Math.round((pct / 100) * audioEstimatedDuration);
+  var cur = document.getElementById('audio-cur');
+  if (cur) cur.textContent = fmtTime(sec);
+  var dur = document.getElementById('audio-dur');
+  if (dur) dur.textContent = fmtTime(audioEstimatedDuration);
+}
+
+function fmtTime(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function startProgressTimer() {
+  clearProgressTimer();
+  audioProgressTimer = setInterval(function() {
+    if (!audioPaused && audioPlaying) {
+      audioProgress++;
+      var pct = Math.min(Math.round((audioProgress / audioEstimatedDuration) * 100), 99);
+      updateSeek(pct);
+    }
+  }, 1000);
+}
+
+function clearProgressTimer() {
+  if (audioProgressTimer) { clearInterval(audioProgressTimer); audioProgressTimer = null; }
+}
+
+function updateAudioUI(playing) {
+  var icon = document.getElementById('audio-play-icon');
+  if (icon) icon.className = playing ? 'ti ti-player-pause' : 'ti ti-player-play';
+}
+
+function markRead(id) {
+  var idx = S.booksRead.indexOf(id);
+  if (idx > -1) {
+    S.booksRead.splice(idx, 1);
+    toast('Marcado como não lido');
+  } else {
+    S.booksRead.push(id);
+    S.xp += 40;
+    toast('+40 XP · Leitura concluída! 📚');
+  }
+  saveState();
+  closeBook();
+  renderBooks(activeCat);
+  updateHomeUI();
+}
+
+function closeBook() {
+  stopAudio();
+  document.getElementById('bdetail').classList.remove('open');
+  currentBookId = null;
+}
+
+// ════════════════════════════════
+// MARCOS
+// ════════════════════════════════
+var MARCOS = [
+  {days:1,  dot:'🌱', msg:'Você começou. Isso já é mais do que a maioria.', coins:'+100 moedas · Conquista desbloqueada'},
+  {days:3,  dot:'⚡', msg:'Poucos começam. Você está entre os poucos.', coins:'+150 moedas'},
+  {days:7,  dot:'🔥', msg:'Você venceu uma semana. A maioria desiste antes daqui.', coins:'+300 moedas · Badge "Primeira Semana"'},
+  {days:15, dot:'🛡', msg:'Seu cérebro já está aprendendo novos caminhos.', coins:'+500 moedas'},
+  {days:30, dot:'💪', msg:'Você está provando que controla suas escolhas.', coins:'+1.000 moedas · Badge "Primeiro Mês"'},
+  {days:60, dot:'💎', msg:'Disciplina está se tornando identidade.', coins:'+2.000 moedas'},
+  {days:90, dot:'🏆', msg:'Você está construindo um novo padrão de ser.', coins:'+5.000 moedas · Elite desbloqueado'},
+  {days:180,dot:'👑', msg:'Você já não luta contra um vício. Está construindo uma nova versão de si.', coins:'+10.000 moedas · Avatar Elite'},
+];
+
+function renderMarcos() {
+  var html = MARCOS.map(function(m, i) {
+    var done = S.days > m.days;
+    var active = S.days === m.days || (i > 0 && S.days > MARCOS[i-1].days && S.days < m.days) || (i === 0 && S.days <= m.days && S.days > 0);
+    var future = !done && !active;
+    if (i === 0 && S.days >= 1) { done = S.days > 1; active = S.days === 1; future = S.days < 1; }
+    var cls = done ? 'done' : (active ? 'active' : 'future');
+    return '<div class="ms-item">' +
+      '<div class="ms-line"></div>' +
+      '<div class="ms-dot ' + cls + '">' + m.dot + '</div>' +
+      '<div style="padding-top:4px">' +
+        '<div class="ms-day" style="' + (future ? 'color:#444' : '') + '">' + m.days + ' dias' + (active ? ' — <span style="color:var(--purple)">VOCÊ ESTÁ AQUI</span>' : '') + '</div>' +
+        '<div class="ms-msg" style="' + (future ? 'color:#555' : '') + '">' + m.msg + '</div>' +
+        '<div class="ms-coins" style="' + (future ? 'color:#555' : '') + '">' + m.coins + '</div>' +
+      '</div></div>';
+  }).join('');
+  document.getElementById('marcos-list').innerHTML = html;
+}
+
+// ════════════════════════════════
+// EXECUTIVO
+// ════════════════════════════════
+var EXEC_TASKS = [
+  {id:'ep', icon:'ti-user-plus', color:'#081a30', ic:'var(--blue)',   name:'Prospectar 3 distribuidores', xp:15, kpi:'p', kVal:1, kMax:3, kLabel:'Prospecções'},
+  {id:'ec', icon:'ti-phone-call',color:'#0a1a10', ic:'#34d399',      name:'Fazer 5 contatos ativos',      xp:12, kpi:'c', kVal:2, kMax:5, kLabel:'Contatos'},
+  {id:'ee', icon:'ti-book',      color:'#1a0808', ic:'var(--red)',    name:'Estudar vendas 10 min',        xp:10, kpi:'e', kVal:10,kMax:10,kLabel:'Estudo (min)'},
+  {id:'er', icon:'ti-map-pin',   color:'#1a1808', ic:'var(--yellow)', name:'Planejar rota comercial',      xp:15, kpi:'r', kVal:1, kMax:1, kLabel:'Rota',isBool:true},
+  {id:'el', icon:'ti-target',    color:'#0a180a', ic:'#34d399',      name:'Fechar 1 venda ou pedido',      xp:25, kpi:'l', kVal:1, kMax:1, kLabel:'Vendas',isBool:true},
+  {id:'em', icon:'ti-chart-bar', color:'#180a1a', ic:'var(--purple)', name:'Registrar resultado do dia',   xp:8,  kpi:'m', kVal:1, kMax:1, kLabel:'Registro',isBool:true},
+];
+
+function execXPTotal() {
+  return EXEC_TASKS.reduce(function(s, t) { return s + (S.execTasksToday[t.id] ? t.xp : 0); }, 0);
+}
+function execDone() {
+  return EXEC_TASKS.filter(function(t) { return S.execTasksToday[t.id]; }).length;
+}
+
+function renderExec() {
+  var xp = execXPTotal();
+  var done = execDone();
+  document.getElementById('sc-xp').textContent = xp;
+  document.getElementById('ex-pf').style.width = Math.min(xp, 100) + '%';
+  document.getElementById('ex-pl').textContent = done + ' de ' + EXEC_TASKS.length + ' missões concluídas';
+  document.getElementById('xp-ea-exec').textContent = xp + ' XP';
+  document.getElementById('exec-streak').textContent = S.days;
+
+  var d = new Date();
+  var days2 = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  var months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  document.getElementById('exec-date').textContent = days2[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()];
+
+  var kpiMap = {};
+  EXEC_TASKS.forEach(function(t) { kpiMap[t.kpi] = t; });
+  document.getElementById('kpi-grid').innerHTML = EXEC_TASKS.map(function(t) {
+    var done2 = !!S.execTasksToday[t.id];
+    var val = done2 ? (t.isBool ? '✓' : t.kVal) : (t.isBool ? '—' : 0);
+    var pct = done2 ? 100 : 0;
+    return '<div class="kpi-c"><div class="kpi-l">' + t.kLabel + '</div>' +
+      '<div class="kpi-r"><div class="kpi-v" style="' + (t.isBool ? 'font-size:16px;padding-top:2px' : '') + '">' + val + '</div>' +
+      (!t.isBool ? '<div class="kpi-tt">/' + t.kMax + '</div>' : '') + '</div>' +
+      '<div class="kpi-b"><div class="kpi-f" style="width:' + pct + '%"></div></div></div>';
+  }).join('');
+
+  document.getElementById('exec-tasks').innerHTML = EXEC_TASKS.map(function(t) {
+    var done3 = !!S.execTasksToday[t.id];
+    return '<div class="etask' + (done3 ? ' done' : '') + '" onclick="toggleExec(\'' + t.id + '\')">' +
+      '<div class="eti" style="background:' + t.color + '"><i class="ti ' + t.icon + '" style="font-size:16px;color:' + t.ic + '"></i></div>' +
+      '<div style="flex:1"><div class="etask-n">' + t.name + '</div><div class="etask-m">+' + t.xp + ' XP · ' + (done3 ? 'Concluído' : 'Pendente') + '</div></div>' +
+      '<div class="echk' + (done3 ? ' done' : '') + '">' + (done3 ? '<i class="ti ti-check" style="font-size:11px;color:#34d399"></i>' : '') + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function toggleExec(id) {
+  var t = EXEC_TASKS.find(function(x) { return x.id === id; });
+  if (!t) return;
+  if (S.execTasksToday[id]) {
+    delete S.execTasksToday[id];
+    S.xp = Math.max(0, S.xp - t.xp);
+  } else {
+    S.execTasksToday[id] = true;
+    S.xp += t.xp;
+    toast('+' + t.xp + ' XP · Missão comercial concluída! 💼');
+  }
+  saveState();
+  renderExec();
+  updateHomeUI();
+}
+
+renderExec();
+
+// ════════════════════════════════
+// IA MENTORA
+// ════════════════════════════════
+var IA_RESPONSES = {
+  'Estou com vontade agora': 'Respira. Você está sozinho ou entediado agora?\n\nO impulso vai no máximo 15 minutos se você não alimentar ele. Vai fazer 20 agachamentos agora — eu espero aqui.',
+  'Preciso de motivação': 'Você está no dia ' + S.days + '. Sabe o que isso significa?\n\nA maioria das pessoas nunca chegou até aqui. Você já está entre os poucos que começaram e não desistiram.\n\nQual é a sua próxima missão hoje?',
+  'Tive uma recaída': 'Tudo bem. Uma recaída não apaga o que você construiu.\n\nO erro não é cair. É decidir ficar no chão.\n\nVocê quer recomeçar a contagem ou continuar de onde parou?',
+  'Estou entediado': 'O tédio é um dos maiores gatilhos. Tente isso agora:\n\n1. Abra a Biblioteca e leia 10 minutos\n2. Ou entre no Modo Executivo e faça uma missão\n3. Ou dê uma caminhada de 15 minutos\n\nQual dessas você consegue fazer nos próximos 5 minutos?',
+  'Não consigo dormir': 'Insônia e impulsos andam juntos. Tente:\n\n- Respiração 4-4-6 por 3 minutos\n- Sem tela por 30 minutos antes de dormir\n- Se o pensamento voltar, escreva ele num papel e feche o papel\n\nEscrita externaliza o pensamento e reduz a ansiedade.',
+};
+var IA_DEFAULTS = [
+  'O que está passando pela sua cabeça agora?',
+  'Como foi o seu dia hoje? Concluiu alguma missão?',
+  'Qual foi o momento mais difícil dessa semana?',
+  'Você está cercado de pessoas que te constroem ou te drenam?',
+  'O que você vai fazer diferente amanhã?',
+];
+var dIdx = 0;
+
+var SUGGESTIONS = ['Estou com vontade agora','Preciso de motivação','Tive uma recaída','Estou entediado','Não consigo dormir'];
+
+function initChat() {
+  S.chatHistory = [{role:'ai', text:'Olá. Estou aqui para te ajudar a manter o foco e construir quem você quer ser.\n\nComo está sendo o seu dia hoje?'}];
+  saveState();
+  renderChat();
+}
+
+function renderChat() {
+  var area = document.getElementById('chat-area');
+  area.innerHTML = S.chatHistory.map(function(m) {
+    var cls = m.role === 'ai' ? 'msg-ai' : 'msg-user';
+    var bub = m.role === 'ai' ? 'bubble-ai' : 'bubble-user';
+    return '<div class="' + cls + '"><div class="' + bub + '">' + m.text.replace(/\n/g,'<br>') + '</div><div class="msg-time">' + (m.time || 'agora') + '</div></div>';
+  }).join('');
+  renderSuggestions();
+  setTimeout(function() { area.scrollTop = area.scrollHeight; }, 50);
+}
+
+function renderSuggestions() {
+  document.getElementById('suggest-row').innerHTML = SUGGESTIONS.slice(0,3).map(function(s) {
+    return '<div class="sug-btn" onclick="sendMsg(\'' + s + '\')">' + s + '</div>';
+  }).join('');
+}
+
+function sendMsg(txt) {
+  var inp = document.getElementById('chat-inp');
+  var msg = txt || inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  document.getElementById('suggest-row').innerHTML = '';
+  var now = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+  S.chatHistory.push({role:'user', text:msg, time:now});
+  saveState();
+  renderChat();
+
+  var area = document.getElementById('chat-area');
+  var typingEl = document.createElement('div');
+  typingEl.className = 'msg-ai';
+  typingEl.innerHTML = '<div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  area.appendChild(typingEl);
+  area.scrollTop = area.scrollHeight;
+
+  setTimeout(function() {
+    var resp = IA_RESPONSES[msg];
+    if (!resp) { resp = IA_DEFAULTS[dIdx % IA_DEFAULTS.length]; dIdx++; }
+    if (msg.toLowerCase().includes('dia')) resp = resp.replace('S.days', S.days);
+    S.chatHistory.push({role:'ai', text:resp, time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+    saveState();
+    renderChat();
+  }, 900 + Math.random() * 400);
+}
+
+document.getElementById('chat-inp').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+
+if (S.chatHistory.length === 0) initChat();
+else renderChat();
+
+// ════════════════════════════════
+// SETTINGS / RESET
+// ════════════════════════════════
+function openReset() {
+  document.getElementById('name-inp').value = S.name;
+  document.getElementById('days-inp').value = S.days;
+  document.getElementById('reset-panel').style.display = 'flex';
+}
+function closeReset() { document.getElementById('reset-panel').style.display = 'none'; }
+function saveSettings() {
+  var name = document.getElementById('name-inp').value.trim();
+  var days = parseInt(document.getElementById('days-inp').value) || 0;
+  if (name) S.name = name;
+  S.days = days;
+  saveState();
+  closeReset();
+  updateHomeUI();
+  toast('Configurações salvas ✓');
+}
+function resetAll() {
+  if (!confirm('Tem certeza? Todos os dados serão apagados.')) return;
+  localStorage.removeItem(STATE_KEY);
+  S = defaultState();
+  S.days = 0;
+  S.xp = 0;
+  S.chatHistory = [];
+  saveState();
+  closeReset();
+  updateHomeUI();
+  renderExec();
+  initChat();
+  toast('Recomeçando do dia 0. Você consegue. 💪');
+}
+
+// ════════════════════════════════
+// TOAST
+// ════════════════════════════════
+var toastTimer;
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2800);
+}
+
+// ════════════════════════════════
+// SETTINGS GEAR ON HOME
+// ════════════════════════════════
+(function() {
+  var topBar = document.querySelector('#sc-home .top-bar');
+  var gear = document.createElement('div');
+  gear.innerHTML = '<i class="ti ti-settings" style="font-size:20px;color:#444;cursor:pointer;padding:4px"></i>';
+  gear.onclick = openReset;
+  topBar.appendChild(gear);
+})();
+
+// ════════════════════════════════
+// PWA — SERVICE WORKER
+// ════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').catch(function() {});
+  });
+}
+
+// PWA — INSTALL PROMPT
+var deferredPrompt = null;
+var installBanner = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  if (installBanner) return;
+  installBanner = document.createElement('div');
+  installBanner.style.cssText = 'position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1a1030;border:0.5px solid #3d2a6e;border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:250;max-width:320px;width:calc(100% - 32px);box-shadow:0 4px 24px rgba(0,0,0,.5)';
+  installBanner.innerHTML =
+    '<i class="ti ti-download" style="font-size:22px;color:#a78bfa;flex-shrink:0"></i>' +
+    '<div style="flex:1"><div style="font-size:12px;font-weight:600;color:#e2d9f3">Instalar o app</div><div style="font-size:11px;color:#6b5a8e;margin-top:1px">Adicionar à tela inicial</div></div>' +
+    '<button onclick="installPWA()" style="background:#7c3aed;border:none;color:#fff;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Instalar</button>' +
+    '<button onclick="dismissInstall()" style="background:none;border:none;color:#555;font-size:18px;cursor:pointer;padding:0 2px;line-height:1">&times;</button>';
+  document.body.appendChild(installBanner);
+}
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function() { dismissInstall(); deferredPrompt = null; });
+}
+
+function dismissInstall() {
+  if (installBanner) { installBanner.remove(); installBanner = null; }
+}
+</script>
+</body>
+</html>
